@@ -1,0 +1,53 @@
+class Solution {
+    Map<Integer, Stack<Integer>> graph = new HashMap<>();
+    List<int[]> result = new ArrayList<>();
+
+    public int[][] validArrangement(int[][] pairs) {
+
+        Map<Integer, Integer> indegree = new HashMap<>();
+        Map<Integer, Integer> outdegree = new HashMap<>();
+
+        // Build directed graph
+        for (int[] p : pairs) {
+            int u = p[0];
+            int v = p[1];
+
+            graph.computeIfAbsent(u, k -> new Stack<>()).push(v);
+
+            outdegree.put(u, outdegree.getOrDefault(u, 0) + 1);
+            indegree.put(v, indegree.getOrDefault(v, 0) + 1);
+        }
+
+        // Find starting vertex
+        int start = pairs[0][0];
+
+        for (int node : outdegree.keySet()) {
+            int out = outdegree.getOrDefault(node, 0);
+            int in = indegree.getOrDefault(node, 0);
+
+            if (out - in == 1) {
+                start = node;
+                break;
+            }
+        }
+
+        // Find Eulerian path
+        dfs(start);
+
+        // Reverse the result
+        Collections.reverse(result);
+
+        return result.toArray(new int[result.size()][]);
+    }
+
+    private void dfs(int node) {
+
+        Stack<Integer> edges = graph.get(node);
+
+        while (edges != null && !edges.isEmpty()) {
+            int next = edges.pop();
+            dfs(next);
+            result.add(new int[]{node, next});
+        }
+    }
+}
